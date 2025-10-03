@@ -1,5 +1,7 @@
 package com.jpmc.midascore;
 
+import com.jpmc.midascore.entity.UserRecord;
+import com.jpmc.midascore.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,14 +25,29 @@ public class TaskThreeTests {
     @Autowired
     private FileLoader fileLoader;
 
+    @Autowired
+    private UserRepository userRepository;
+
     @Test
     void task_three_verifier() throws InterruptedException {
         userPopulator.populate();
         String[] transactionLines = fileLoader.loadStrings("/test_data/mnbvcxz.vbnm");
+//        for (String transactionLine : transactionLines) {
+//            kafkaProducer.send(transactionLine);
+//        }
+//        Thread.sleep(2000);
         for (String transactionLine : transactionLines) {
             kafkaProducer.send(transactionLine);
+            Thread.sleep(50); // Give time between sends
         }
-        Thread.sleep(2000);
+
+        Thread.sleep(4000); // Wait longer after all messages are sent
+
+
+        // Log Waldorf’s final balance
+        UserRecord user = userRepository.findByName("waldorf").orElseThrow();
+        System.out.println("✅ FINAL WALDORF BALANCE: " + (int) Math.floor(user.getBalance()));
+
 
 
         logger.info("----------------------------------------------------------");

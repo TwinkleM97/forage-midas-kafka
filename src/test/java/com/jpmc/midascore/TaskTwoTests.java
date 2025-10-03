@@ -8,6 +8,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.annotation.DirtiesContext;
 
+import java.util.Arrays;
+
 @SpringBootTest
 @DirtiesContext
 @EmbeddedKafka(partitions = 1, brokerProperties = {"listeners=PLAINTEXT://localhost:9092", "port=9092"})
@@ -20,22 +22,45 @@ class TaskTwoTests {
     @Autowired
     private FileLoader fileLoader;
 
+    //    @Test
+//    void task_two_verifier() throws InterruptedException {
+//        String[] transactionLines = fileLoader.loadStrings("/test_data/poiuytrewq.uiop");
+//        System.out.println("Loaded lines: " + Arrays.toString(transactionLines));
+//        for (String transactionLine : transactionLines) {
+//            kafkaProducer.send(transactionLine);
+//        }
+//        Thread.sleep(2000);
+//        logger.info("----------------------------------------------------------");
+//        logger.info("----------------------------------------------------------");
+//        logger.info("----------------------------------------------------------");
+//        logger.info("use your debugger to watch for incoming transactions");
+//        logger.info("kill this test once you find the answer");
+//        while (true) {
+//            Thread.sleep(5000);
+//            logger.info("...");
+//        }
+//    }
+//
+//}
     @Test
     void task_two_verifier() throws InterruptedException {
         String[] transactionLines = fileLoader.loadStrings("/test_data/poiuytrewq.uiop");
-        for (String transactionLine : transactionLines) {
-            kafkaProducer.send(transactionLine);
+        System.out.println("Loaded lines: " + Arrays.toString(transactionLines));
+
+        for (int i = 0; i < transactionLines.length; i += 3) {
+            String line = transactionLines[i] + ", " + transactionLines[i + 1] + ", " + transactionLines[i + 2];
+            kafkaProducer.send(line);
+            Thread.sleep(500); // Gives Kafka time to process
         }
-        Thread.sleep(2000);
-        logger.info("----------------------------------------------------------");
-        logger.info("----------------------------------------------------------");
+
         logger.info("----------------------------------------------------------");
         logger.info("use your debugger to watch for incoming transactions");
         logger.info("kill this test once you find the answer");
+
         while (true) {
-            Thread.sleep(20000);
+            Thread.sleep(5000);
             logger.info("...");
         }
     }
-
 }
+
